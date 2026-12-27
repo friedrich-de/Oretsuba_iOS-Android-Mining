@@ -245,6 +245,13 @@ and dictionary in these runs was made up for the test or a throwaway.
   dictionary (88,089 rows) was refused with "term_meta_bank_1.json in that dictionary is damaged.": the zip
   states a wrong checksum for all nine of its banks, which unpack whole. It now imports with 88,089 pitch
   accents, and 昨日, 丈夫 and 食べる come with theirs. Three imports and eight lookups took 1.4 seconds.
+- **Dictionaries kept up to date.** In the iPad Simulator, with the real files of Kotonohate: with an old revision
+  installed, the launcher put the newest one (486,306 words) in its place by itself within 14 seconds of the start,
+  and the settings then named it as updated. "Update now" finds nothing newer and says of a dictionary whose address
+  is gone that it did not answer; Kotonohate Japanese comes with one tap; the switch for the weekly look is kept. In
+  the Android emulator of the workflow "Anki apps" (`MiningSettingsCheck.kt`), with a made-up dictionary: it is
+  downloaded in its first revision, "Update now" puts the second in its place, after that nothing is newer, and the
+  switch goes off and on. Not tried: a real device, and a connection that is paid by the amount.
 - **A dictionary's pictures in the iPad Simulator**: the SVG and the PNG of a made-up dictionary's meaning are
   drawn in the popup over the game.
 - The Release packages for iOS, Mac and visionOS compile with the mining kit and carry the folder `mining`.

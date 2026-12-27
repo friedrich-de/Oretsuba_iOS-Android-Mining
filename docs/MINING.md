@@ -36,9 +36,9 @@ In the launcher, under "Mining in the game", press **Set up…**.
 2. **Dictionaries.** "Add Jitendex" downloads the newest release of [Jitendex](https://jitendex.org)
    (Japanese to English) from its makers and imports it. The other buttons do the same for
    [Kotonohate](https://github.com/friedrich-de/kotonohate) (言ノ果テ), once with its words explained in English
-   and once in Japanese, and for JMnedict, the names of people and places. Any other dictionary in [Yomitan](https://yomitan.wiki/dictionaries/)'s format you import as the
-   zip file it comes in: from the Files app (on Android: **Import a file…**, which opens the system's file
-   picker), or by its address (`https://`). Dictionaries of words, of frequencies and of pitch accents all
+   and once in Japanese, and for JMnedict, the names of people and places. Any other dictionary in
+   [Yomitan](https://yomitan.wiki/dictionaries/)'s format you import as the zip file it comes in: from the Files
+   app (on Android: **Import a file…**, which opens the system's file picker), or by its address (`https://`). Dictionaries of words, of frequencies and of pitch accents all
    count. A word's meanings are shown in the order of the list, and a card gets the meaning of the first; Edit
    changes the order, and a swipe removes a dictionary (on Android each dictionary has the buttons Up, Down and
    Remove). Importing a large dictionary takes a few seconds and can be stopped. If a file or an address cannot
@@ -244,7 +244,8 @@ whole, so that the licence's text goes with the page.
   in its index.json is asked for its newest revision at `indexUrl`, two revisions of as many numbers with dots
   between are compared number by number and any others as text, and a newer one is downloaded from the address the
   new index names. When the app looks by itself again stands in the library's list (`lookAgain`): a week after a
-  look, a day after one whose download broke off, and at once when no address answered. `zip_reader` takes a zip as Yomitan's reader does, because real dictionaries count on it.
+  look, a day after one whose download broke off, and at once when no address answered. `zip_reader` takes a zip
+  as Yomitan's reader does, because real dictionaries count on it.
   A file's name that the packer wrote in its own encoding (Shift-JIS on a Japanese Windows) is read from the
   "Unicode Path" field beside it, or a picture named 漢-default.svg would be kept under bytes no meaning asks
   for. And a checksum that does not fit refuses nothing as long as the file unpacks to its end and to the size
