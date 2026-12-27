@@ -507,16 +507,17 @@ class MiningSettingsCheck : Instrumentation() {
         picture("ankidroid-again")
 
         if (!rolesGiven) lapis(context, activity)
-        if (dictionaryPort.isNotEmpty()) dictionaries(context, activity)
         onMain { activity.finish() }
+        if (dictionaryPort.isNotEmpty()) dictionaries(context)
     }
 
     /**
-     * A dictionary in an old revision is downloaded; the screen then offers to
-     * update it, and "Update now" puts the newer revision in its place. After
-     * that there is nothing newer, and the weekly look can be turned off.
+     * A dictionary in an old revision is downloaded; the screen, opened after
+     * that, offers to update it, and "Update now" puts the newer revision in
+     * its place. Then there is nothing newer, and the weekly look can be
+     * turned off.
      */
-    private fun dictionaries(context: Context, activity: Activity) {
+    private fun dictionaries(context: Context) {
         val title = "Updated Words"
         fun list(): JSONObject = MiningKit.call("dict.list") as? JSONObject ?: JSONObject()
         fun revision(): String {
@@ -530,10 +531,7 @@ class MiningSettingsCheck : Instrumentation() {
 
         MiningKit.call("dict.download", JSONObject().put("url", "http://10.0.2.2:$dictionaryPort/updated-words-1.zip"))
         check(waitFor(60) { revision() == "2026.12.1" }, "a dictionary in its first revision is downloaded: \"${revision()}\"")
-        onMain {
-            callActivityOnPause(activity)
-            callActivityOnResume(activity)
-        }
+        val activity = startActivitySync(Intent(context, MiningSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         check(waitFor { shown(activity, R.id.update_now) && shown(activity, R.id.auto_update) }, "the screen offers to update it, and to keep it up to date")
         pressButton(activity, R.id.update_now)
         val outcome = context.getString(R.string.kit_updated, title)
@@ -550,6 +548,7 @@ class MiningSettingsCheck : Instrumentation() {
         check(waitFor { automatic() == false }, "and is turned off with its switch")
         onMain { activity.findViewById<View>(R.id.auto_update).performClick() }
         check(waitFor { automatic() == true }, "and on again")
+        onMain { activity.finish() }
     }
 
     private fun deckId(context: Context, name: String): Long {
