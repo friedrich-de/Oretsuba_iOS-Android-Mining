@@ -34,16 +34,23 @@ In the launcher, under "Mining in the game", press **Set up…**.
      access to the local network.
    * The Android app sends its cards to an AnkiConnect.
 2. **Dictionaries.** "Add Jitendex" downloads the newest release of [Jitendex](https://jitendex.org)
-   (Japanese to English) from its makers and imports it; "Add JMnedict" does the same for the names of people
-   and places. Any other dictionary in [Yomitan](https://yomitan.wiki/dictionaries/)'s format you import as the
-   zip file it comes in: from the Files app (on Android: **Import a file…**, which opens the system's file
-   picker), or by its address (`https://`). Dictionaries of words, of frequencies and of pitch accents all
+   (Japanese to English) from its makers and imports it. The other buttons do the same for
+   [Kotonohate](https://github.com/friedrich-de/kotonohate) (言ノ果テ), once with its words explained in English
+   and once in Japanese, and for JMnedict, the names of people and places. Any other dictionary in
+   [Yomitan](https://yomitan.wiki/dictionaries/)'s format you import as the zip file it comes in: from the Files
+   app (on Android: **Import a file…**, which opens the system's file picker), or by its address (`https://`). Dictionaries of words, of frequencies and of pitch accents all
    count. A word's meanings are shown in the order of the list, and a card gets the meaning of the first; Edit
    changes the order, and a swipe removes a dictionary (on Android each dictionary has the buttons Up, Down and
    Remove). Importing a large dictionary takes a few seconds and can be stopped. If a file or an address cannot
    be taken, the reason stands under the buttons. Importing a dictionary that is already there puts the new
    import in its place. If a dictionary's label pictures (漢, 文 and the like) fail to show, it was imported by
    a build that kept them under the wrong names (see `zip_reader` below): import it once more.
+   * **They stay up to date.** A dictionary can say where its newest revision is told, as the four above do. Once
+     a week, when the launcher opens, the app asks there and puts a newer revision in the place of the old one, in
+     the same spot of the list and on or off as it was. It does so over Wi-Fi only, and only while words are looked
+     up in the game. **Update now** asks at once over any connection and says what was updated and what could not be
+     asked; **Keep them up to date** turns the weekly look off. A dictionary that says nothing of newer revisions,
+     as many do not, stays as it is: import its newer zip yourself.
 3. **Word audio** (optional). The address of an audio source as Yomitan takes a custom one, with `{term}` and
    `{reading}` where the word and its reading go. It may answer with a sound or with Yomitan's list of sounds.
    Check asks it for 食べる and keeps an address that answers.
@@ -233,7 +240,12 @@ whole, so that the licence's text goes with the page.
 * `dict/`: dictionaries. `yomitan_import` reads a Yomitan zip into an SQLite file, `dictionary_db` reads it,
   `deinflector` undoes inflections with Yomitan's rules (`engine/resources/mining/transforms.json`), `lookup`
   finds the words that start a text, and `library` keeps the installed dictionaries, their order and one
-  import at a time. `zip_reader` takes a zip as Yomitan's reader does, because real dictionaries count on it.
+  import at a time. It updates them as Yomitan does: a dictionary with `isUpdatable`, `indexUrl` and `downloadUrl`
+  in its index.json is asked for its newest revision at `indexUrl`, two revisions of as many numbers with dots
+  between are compared number by number and any others as text, and a newer one is downloaded from the address the
+  new index names. When the app looks by itself again stands in the library's list (`lookAgain`): a week after a
+  look, a day after one whose download broke off, and at once when no address answered. `zip_reader` takes a zip
+  as Yomitan's reader does, because real dictionaries count on it.
   A file's name that the packer wrote in its own encoding (Shift-JIS on a Japanese Windows) is read from the
   "Unicode Path" field beside it, or a picture named 漢-default.svg would be kept under bytes no meaning asks
   for. And a checksum that does not fit refuses nothing as long as the file unpacks to its end and to the size
@@ -263,13 +275,14 @@ player","kind":"…"}` with a kind of `address`, `settings`, `anki`, `unreachabl
 
 | Method | |
 | --- | --- |
-| `settings.get`, `settings.set {direct?, anki?, popup?}` | The settings: `direct` (the text takes taps), `anki {target, address, deck, noteType, fields:[{field, role}], tags}`, `popup {textSize, hideTags, compact}`, and whether the two secrets are set. |
+| `settings.get`, `settings.set {direct?, anki?, popup?, dictionaries?}` | The settings: `direct` (the text takes taps), `anki {target, address, deck, noteType, fields:[{field, role}], tags}`, `popup {textSize, hideTags, compact}`, `dictionaries {autoUpdate}`, and whether the two secrets are set. |
 | `secrets.set {ankiKey?, audioAddress?}` | The two secrets, which the kit does not write down: the host keeps them and tells them at each start. |
 | `anki.check {address?, key?, adopt?}` | Asks the AnkiConnect, or the Anki app when `anki.target` names one, for its decks and note types and whether Lapis is there. With `adopt` the address and key become the kit's, and Lapis is chosen where nothing was. |
 | `anki.targets`, `ankimobile.fetch`, `ankidroid.status` | The places for cards this device has, `[{name, label, detail}]`; the request to AnkiMobile for its decks and note types, which come later with the event `anki.lists {ok, message}`; and whether AnkiDroid is there and lets the app in, `{installed, allowed}`. |
 | `anki.fields {noteType?}`, `anki.choose {deck?, noteType?}`, `anki.setRole {field, role}`, `anki.roleChoices` | The fields of a note type and what goes into them. |
 | `audio.check {address?}`, `audio.sources {term, reading}` | The audio source: whether it answers, and the names of the sounds it has for a word. |
-| `dict.list`, `dict.import {path, name?, remove?}`, `dict.download {url}`, `dict.cancel`, `dict.arrange {order, disabled}`, `dict.enable {id, enabled}`, `dict.remove {id}` | The dictionaries. An import runs beside the call; `dict.list` says how far it is (`import {state, source, name, progress, title, error}`). It also names the dictionaries a settings page can offer with one tap, `suggested [{name, text, url, installed}]`: the `url` goes to `dict.download`, and `installed` says the dictionary is already there. |
+| `dict.list`, `dict.import {path, name?, remove?}`, `dict.download {url}`, `dict.cancel`, `dict.arrange {order, disabled}`, `dict.enable {id, enabled}`, `dict.remove {id}` | The dictionaries, each with `updatable`. An import runs beside the call; `dict.list` says how far it is (`import {state, source, name, progress, title, error}`). It also names the dictionaries a settings page can offer with one tap, `suggested [{name, text, url, installed}]`: the `url` goes to `dict.download`, and `installed` says the dictionary is already there. |
+| `dict.update {automatic?}` | Looks for newer revisions of the dictionaries, as an import: `import.update` is then true, its `state` also `checking`, its `title` the dictionary it is at, and at the end `updated` names what was replaced and `problems [{title, error}]` what could not be asked or fetched. With `automatic` the app asks by itself: the kit then only looks when that is wanted and due and `direct` is on, reaches the network only over a connection that is not paid by the amount (`FetchRequest::unmetered`, which the host's fetcher minds), and keeps quiet when nothing came of it. A host calls it whenever its launcher comes to the front. |
 | `page.init` | What the popup needs to draw itself: its look, the dictionaries and their styles, whether a card can be made and why not. |
 | `lookup {text}` | The words that start `text`, longest first, each with its entries in every dictionary. |
 | `card.known {words}`, `card.add {word, audioChoice?}` | Whether Anki has the words, and a card of one. `word` is `{expression, reading, furigana, meaning, frequency, pitch, pitchCategories, selection, at:{start, length}}`, with `at` in UTF-16 units of the sentence. |
@@ -340,6 +353,7 @@ on its standard input (`run N`, `tap X Y`, `call METHOD JSON`, `data METHOD JSON
 head of `engine/host/main.mm` lists them) and answers each with a line of JSON. `tools/mining_page/` holds the
 made-up AnkiConnect, audio source and dictionary these tests use, and the stage that stands in for the app.
 `node tools/mining_page/neighbours.mjs` runs the three at fixed addresses, for trying the app in the Simulator
-by hand, or in an Android emulator, which reaches them at `10.0.2.2`. `ORE_NEIGHBOUR_PORT` moves them away from
+by hand, or in an Android emulator, which reaches them at `10.0.2.2`. It also has a dictionary in an old revision
+that names the address of its newer one, for trying "Update now". `ORE_NEIGHBOUR_PORT` moves them away from
 8765, where a real Anki's AnkiConnect listens, and `ORE_NEIGHBOUR_MEDIA` names a folder that gets the pictures
 and sounds of the cards they are given.

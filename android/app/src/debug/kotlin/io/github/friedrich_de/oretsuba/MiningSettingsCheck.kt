@@ -18,6 +18,10 @@
 //   -e audioPort PORT   the port of an audio source on the computer an emulator
 //                       runs on (tools/mining_page/neighbours.mjs): the card then
 //                       gets the word's sound
+//   -e dictionaryPort PORT
+//                       the port of the dictionaries on that computer (the same
+//                       script): one is downloaded and then updated with the
+//                       screen's button
 //   -e roles A,B,C      what the note type's first fields get, by the kit's names
 //                       (word,meaning,wordAudio without it; word,picture,sound
 //                       leaves settings with which a card made in the game
@@ -58,6 +62,7 @@ class MiningSettingsCheck : Instrumentation() {
     private var failed = 0
     private var refuseTwice = false
     private var audioPort = ""
+    private var dictionaryPort = ""
     private var roleNames = listOf("word", "meaning", "wordAudio")
     private var rolesGiven = false
     private var onlyNotes = false
@@ -68,6 +73,7 @@ class MiningSettingsCheck : Instrumentation() {
         super.onCreate(arguments)
         refuseTwice = arguments?.getString("refuse") == "twice"
         audioPort = arguments?.getString("audioPort").orEmpty()
+        dictionaryPort = arguments?.getString("dictionaryPort").orEmpty()
         arguments?.getString("roles")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
             ?.let {
                 roleNames = it
@@ -501,6 +507,47 @@ class MiningSettingsCheck : Instrumentation() {
         picture("ankidroid-again")
 
         if (!rolesGiven) lapis(context, activity)
+        onMain { activity.finish() }
+        if (dictionaryPort.isNotEmpty()) dictionaries(context)
+    }
+
+    /**
+     * A dictionary in an old revision is downloaded; the screen, opened after
+     * that, offers to update it, and "Update now" puts the newer revision in
+     * its place. Then there is nothing newer, and the weekly look can be
+     * turned off.
+     */
+    private fun dictionaries(context: Context) {
+        val title = "Updated Words"
+        fun list(): JSONObject = MiningKit.call("dict.list") as? JSONObject ?: JSONObject()
+        fun revision(): String {
+            val all = list().optJSONArray("dictionaries") ?: JSONArray()
+            return (0 until all.length()).map { all.getJSONObject(it) }.firstOrNull { it.optString("title") == title }?.optString("revision").orEmpty()
+        }
+        fun automatic() = (MiningKit.call("settings.get") as? JSONObject)?.optJSONObject("dictionaries")?.optBoolean("autoUpdate")
+        val named = list().optJSONArray("suggested") ?: JSONArray()
+        val suggested = (0 until named.length()).map { named.getJSONObject(it).optString("name") }
+        check(suggested.count { it.startsWith("Kotonohate") } == 2, "Kotonohate is among the suggested dictionaries, in English and in Japanese: $suggested")
+
+        MiningKit.call("dict.download", JSONObject().put("url", "http://10.0.2.2:$dictionaryPort/updated-words-1.zip"))
+        check(waitFor(60) { revision() == "2026.12.1" }, "a dictionary in its first revision is downloaded: \"${revision()}\"")
+        val activity = startActivitySync(Intent(context, MiningSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        check(waitFor { shown(activity, R.id.update_now) && shown(activity, R.id.auto_update) }, "the screen offers to update it, and to keep it up to date")
+        pressButton(activity, R.id.update_now)
+        val outcome = context.getString(R.string.kit_updated, title)
+        check(waitFor(60) { shown(activity, R.id.update_outcome) && text(activity, R.id.update_outcome) == outcome },
+              "\"Update now\" says what it updated: \"${text(activity, R.id.update_outcome)}\" ${text(activity, R.id.update_problems)}")
+        check(revision() == "2026.12.2", "and the newer revision is in the old one's place: \"${revision()}\"")
+        onMain { activity.findViewById<View>(R.id.update_outcome).let { it.requestRectangleOnScreen(android.graphics.Rect(0, 0, it.width, it.height), true) } }
+        picture("updated")
+        pressButton(activity, R.id.update_now)
+        check(waitFor(60) { text(activity, R.id.update_outcome) == context.getString(R.string.kit_nothing_newer) }, "after that there is nothing newer")
+
+        check(automatic() == true, "the weekly look is on by itself")
+        onMain { activity.findViewById<View>(R.id.auto_update).performClick() }
+        check(waitFor { automatic() == false }, "and is turned off with its switch")
+        onMain { activity.findViewById<View>(R.id.auto_update).performClick() }
+        check(waitFor { automatic() == true }, "and on again")
         onMain { activity.finish() }
     }
 

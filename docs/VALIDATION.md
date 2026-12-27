@@ -245,6 +245,13 @@ and dictionary in these runs was made up for the test or a throwaway.
   dictionary (88,089 rows) was refused with "term_meta_bank_1.json in that dictionary is damaged.": the zip
   states a wrong checksum for all nine of its banks, which unpack whole. It now imports with 88,089 pitch
   accents, and 昨日, 丈夫 and 食べる come with theirs. Three imports and eight lookups took 1.4 seconds.
+- **Dictionaries kept up to date.** In the iPad Simulator, with the real files of Kotonohate: with an old revision
+  installed, the launcher put the newest one (486,306 words) in its place by itself within 14 seconds of the start,
+  and the settings then named it as updated. "Update now" finds nothing newer and says of a dictionary whose address
+  is gone that it did not answer; Kotonohate Japanese comes with one tap; the switch for the weekly look is kept. In
+  the Android emulator of the workflow "Anki apps" (`MiningSettingsCheck.kt`), with a made-up dictionary: it is
+  downloaded in its first revision, "Update now" puts the second in its place, after that nothing is newer, and the
+  switch goes off and on. Not tried: a real device, and a connection that is paid by the amount.
 - **A dictionary's pictures in the iPad Simulator**: the SVG and the PNG of a made-up dictionary's meaning are
   drawn in the popup over the game.
 - The Release packages for iOS, Mac and visionOS compile with the mining kit and carry the folder `mining`.
@@ -517,10 +524,11 @@ which no script has run yet are kept for the next logic frame.
 - `fx_test` checks the arithmetic of the effects, and `elg_all` decodes every ELG picture.
 - `mining_test`: the mining settings file, the text of a record, which lines are sent, the request and the queue.
 - `dict_test`: undoing inflections against Yomitan's test corpus, reading a zip, importing a dictionary in Yomitan's
-  format, lookups, frequencies and pitch, pictures, and the library of installed dictionaries.
+  format, lookups, frequencies and pitch, pictures, the library of installed dictionaries, and putting newer
+  revisions in their place.
 - `kit_test`: the mining kit's methods against a made-up AnkiConnect and audio source: settings, the Lapis defaults,
-  what a card's note holds, duplicates, wrong keys and addresses, imports and downloads, and the dictionaries
-  suggested for one tap.
+  what a card's note holds, duplicates, wrong keys and addresses, imports and downloads, the dictionaries
+  suggested for one tap, and when the app looks for their newer revisions by itself.
 - `anki_app_test`, `anki_target_test`: AnkiMobile and AnkiDroid as places for cards, against a made-up AnkiMobile and
   a made-up AnkiDroid: AnkiMobile's links and lists, the small web server that hands it a card's files, a card on its
   way and its coming back, AnkiDroid's requests and answers, Lapis and its deck, and both through the kit.
