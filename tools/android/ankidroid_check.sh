@@ -14,9 +14,10 @@
 # needs hardware virtualisation), starts it without a window and shuts it down
 # at the end; there it runs the checks a second time with the two apps
 # installed in the other order, and with Android's question refused until
-# Android stops asking. Where node is installed, a made-up audio source
-# (tools/mining_page/neighbours.mjs, ports 18765 to 18767) gives the card a
-# word's sound. With ORE_ADB_SERIAL it uses that device instead: use only one
+# Android stops asking. Where node is installed, a made-up audio source and
+# made-up dictionaries (tools/mining_page/neighbours.mjs, ports 18765 to
+# 18767) give the card a word's sound and the settings screen a dictionary to
+# update. With ORE_ADB_SERIAL it uses that device instead: use only one
 # whose AnkiDroid collection and mining settings do not matter, the checks add
 # notes, two decks and a note type and change the settings. Its AnkiDroid is
 # taken as it is; ORE_ANKIDROID_NEW=yes says that it is new there, and has it
@@ -79,13 +80,13 @@ fi
 adb=adb
 run() { "$adb" -s "$serial" "$@"; }
 
-# A made-up audio source on this machine, which the script's own emulator reaches at 10.0.2.2.
+# A made-up audio source and dictionaries on this machine, which the script's own emulator reaches at 10.0.2.2.
 neighbours=""
 audio=""
 if [ -n "$started" ] && command -v node > /dev/null 2>&1; then
 	ORE_NEIGHBOUR_PORT=18765 node "$ROOT/tools/mining_page/neighbours.mjs" > "$OUT/neighbours.log" 2>&1 &
 	neighbours=$!
-	audio="-e audioPort 18766"
+	audio="-e audioPort 18766 -e dictionaryPort 18767"
 fi
 
 finish() {

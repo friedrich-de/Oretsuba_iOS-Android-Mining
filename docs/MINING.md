@@ -352,6 +352,7 @@ on its standard input (`run N`, `tap X Y`, `call METHOD JSON`, `data METHOD JSON
 head of `engine/host/main.mm` lists them) and answers each with a line of JSON. `tools/mining_page/` holds the
 made-up AnkiConnect, audio source and dictionary these tests use, and the stage that stands in for the app.
 `node tools/mining_page/neighbours.mjs` runs the three at fixed addresses, for trying the app in the Simulator
-by hand, or in an Android emulator, which reaches them at `10.0.2.2`. `ORE_NEIGHBOUR_PORT` moves them away from
+by hand, or in an Android emulator, which reaches them at `10.0.2.2`. It also has a dictionary in an old revision
+that names the address of its newer one, for trying "Update now". `ORE_NEIGHBOUR_PORT` moves them away from
 8765, where a real Anki's AnkiConnect listens, and `ORE_NEIGHBOUR_MEDIA` names a folder that gets the pictures
 and sounds of the cards they are given.
