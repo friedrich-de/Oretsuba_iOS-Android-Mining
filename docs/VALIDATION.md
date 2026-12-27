@@ -517,10 +517,11 @@ which no script has run yet are kept for the next logic frame.
 - `fx_test` checks the arithmetic of the effects, and `elg_all` decodes every ELG picture.
 - `mining_test`: the mining settings file, the text of a record, which lines are sent, the request and the queue.
 - `dict_test`: undoing inflections against Yomitan's test corpus, reading a zip, importing a dictionary in Yomitan's
-  format, lookups, frequencies and pitch, pictures, and the library of installed dictionaries.
+  format, lookups, frequencies and pitch, pictures, the library of installed dictionaries, and putting newer
+  revisions in their place.
 - `kit_test`: the mining kit's methods against a made-up AnkiConnect and audio source: settings, the Lapis defaults,
-  what a card's note holds, duplicates, wrong keys and addresses, imports and downloads, and the dictionaries
-  suggested for one tap.
+  what a card's note holds, duplicates, wrong keys and addresses, imports and downloads, the dictionaries
+  suggested for one tap, and when the app looks for their newer revisions by itself.
 - `anki_app_test`, `anki_target_test`: AnkiMobile and AnkiDroid as places for cards, against a made-up AnkiMobile and
   a made-up AnkiDroid: AnkiMobile's links and lists, the small web server that hands it a card's files, a card on its
   way and its coming back, AnkiDroid's requests and answers, Lapis and its deck, and both through the kit.

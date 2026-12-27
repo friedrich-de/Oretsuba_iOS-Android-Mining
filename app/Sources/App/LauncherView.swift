@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 /// onto this device.
 struct LauncherView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showingImporter = false
     @State private var showingMining = false
     @StateObject private var mining = MiningSettingsModel()
@@ -41,7 +42,13 @@ struct LauncherView: View {
             .frame(maxWidth: .infinity)
         }
         .onAppear { model.refresh() }
-        .task { await mining.load() }
+        .task {
+            await mining.load()
+            await mining.updateByItself()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await mining.updateByItself() } }
+        }
         // The settings are long: they get the whole screen, not a sheet's part of it.
         .fullScreenCover(isPresented: $showingMining) { MiningSettingsView(model: mining) }
         .fileImporter(isPresented: $showingImporter,

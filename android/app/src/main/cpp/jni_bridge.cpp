@@ -41,7 +41,7 @@ bool jni_bridge_init(JavaVM *vm, JNIEnv *env) {
 	g_render_glyph = env->GetStaticMethodID(g_native, "renderGlyph", "(IZZI)[B");
 	g_http_send = env->GetStaticMethodID(g_native, "httpSend", "([B[B[[B[BI)[B");
 	g_anki_droid = env->GetStaticMethodID(g_native, "ankiDroid", "([B[B)[B");
-	g_kit_fetch = env->GetStaticMethodID(g_native, "kitFetch", "([B[B[[B[BIJ[BJ)[B");
+	g_kit_fetch = env->GetStaticMethodID(g_native, "kitFetch", "([B[B[[B[BIJ[BZJ)[B");
 	g_encode_voice = env->GetStaticMethodID(g_native, "encodeVoice", "([BI)[B");
 	g_kit_event = env->GetStaticMethodID(g_native, "kitEvent", "([B[B)V");
 	return g_render_glyph && g_http_send && g_anki_droid && g_kit_fetch && g_encode_voice && g_kit_event;
@@ -179,7 +179,8 @@ void jni_kit_fetch(const FetchRequest &request, FetchAnswer &answer) {
 	jbyteArray to_file = request.to_file.empty() ? nullptr : jni_bytes(env, request.to_file);
 	auto result = static_cast<jbyteArray>(env->CallStaticObjectMethod(
 	    g_native, g_kit_fetch, jni_bytes(env, request.method), jni_bytes(env, request.url), header_array(env, request.headers), body,
-	    jint(request.timeout_ms), jlong(request.max_bytes), to_file, reinterpret_cast<jlong>(&request)));
+	    jint(request.timeout_ms), jlong(request.max_bytes), to_file, jboolean(request.unmetered),
+	    reinterpret_cast<jlong>(&request)));
 	std::string bytes;
 	if (!jni_failed(env, "kitFetch") && result) bytes = jni_string(env, result);
 	env->PopLocalFrame(nullptr);
