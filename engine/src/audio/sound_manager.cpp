@@ -56,6 +56,20 @@ bool VoiceInfo::parse(const std::vector<uint8_t> &d) {
 
 SoundManager::SoundManager(AudioMixer &mixer, Reader reader) : mixer_(mixer), reader_(std::move(reader)) {}
 
+// The script S04_13B asks for SE\SE23.OGG, the game's archive holds
+// se023.ogg. The name with three digits for a sound effect named with one or
+// two; empty for every other name, so other missing files stay missing.
+static std::string three_digit_effect(const std::string &name) {
+	const std::string prefix = "SE\\SE", ext = ".OGG";
+	std::string up = to_upper_ascii(name);
+	if (up.size() <= prefix.size() + ext.size() || up.compare(0, prefix.size(), prefix) != 0) return std::string();
+	std::string digits = up.substr(prefix.size(), up.size() - prefix.size() - ext.size());
+	if (up.compare(up.size() - ext.size(), ext.size(), ext) != 0 || digits.size() > 2 ||
+	    digits.find_first_not_of("0123456789") != std::string::npos)
+		return std::string();
+	return prefix + std::string(3 - digits.size(), '0') + digits + ext;
+}
+
 static int lerp_ms(int from, int to, int64_t elapsed, int ms) {
 	if (ms <= 0 || elapsed >= ms) return to;
 	if (elapsed <= 0) return from;
@@ -69,8 +83,12 @@ bool SoundManager::load_sound(Sound &s, const std::string &name, const std::stri
 	s.stream = stream;
 	std::vector<uint8_t> d;
 	if (!reader_(name, d)) {
-		log_warn("sound: missing %s", name.c_str());
-		return false;
+		std::string other = three_digit_effect(name);
+		if (other.empty() || !reader_(other, d)) {
+			log_warn("sound: missing %s", name.c_str());
+			return false;
+		}
+		log_info("sound: %s is %s in the archive", name.c_str(), other.c_str());
 	}
 	if (stream) {
 		s.ogg = std::make_shared<std::vector<uint8_t>>(std::move(d));

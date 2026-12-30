@@ -754,6 +754,9 @@ palette (8-bit), +0x51 dirty, +0x58 dirty-rect list.
 * Move language: the exact meaning of the four size fields per step and
   `FUN_00403db0` interpolation; sprite-relative targets for sp_move.
 * bg_anime data format (`N_1fe`) and the 87 trans patterns other than #86.
+  None of the scene scripts calls the wrapper in FUNC_LIB (`L+d904` to
+  `L+dec8`), and none of the eight routes `tools/test_routes.py` plays reaches
+  it: the original engine has it, this game seems not to use it.
 * Order of the strings in `G[881]` / `G[884]` (taken from the USER_VAR byte
   order; not checked against the VM's initialiser).
 * The MMX/SSE variants chosen at run time may round differently from the C

@@ -772,6 +772,7 @@ int SelectWindow::add_item(const char *text, bool disabled) {
 	if (!f || !text) return 1;
 	auto it = std::make_unique<Item>();
 	it->disabled = disabled;
+	it->text = text;
 	const ImageRef &base = item_bg_.out;
 	int n;
 	if (!base) {

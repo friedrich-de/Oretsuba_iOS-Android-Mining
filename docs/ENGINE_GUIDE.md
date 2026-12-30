@@ -61,6 +61,23 @@ Game data must never be committed. Keep to the existing code style (tabs, 120 co
 comments, names like the surrounding code).
 
 
+## Whole routes
+
+`make -C engine tests` (on Linux `-f Makefile.linux tests`) also builds
+`playthrough`, which plays the story with a player's input alone: it clicks the
+text forward, reads the choice window (`SelectWindow::item_count`, `item_text`,
+`item_enabled`) and clicks the option wanted. `--choices 0,0,1` names the
+options in the order the choices come, counted from 0; a closed option falls
+back to the first open one. On a save folder with a finished route it declines
+the offer to jump over scenes already read. `--report FILE` writes the scripts
+passed, every choice with its options, the marks left and the memory held.
+
+`python3 tools/test_routes.py SET_UP` runs it for eight routes that reach all
+five credits (`SR_00` to `SR_04`) and the three ends without. The good ends of
+S01, S02 and S03 set `G[1]`, `G[2]` and `G[3]` in `GAMEDATA.DAT`; all three
+together open the second option in `S04_05I`, which leads to the true end, so
+routes 1 to 5 share one save folder and go in that order.
+
 ## Movie regression and device diagnostics
 
 `make -C engine tests` also builds `build/host/movie_flow`. Run it with the

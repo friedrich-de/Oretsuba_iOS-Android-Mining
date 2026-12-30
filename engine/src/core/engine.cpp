@@ -79,9 +79,7 @@ bool Engine::boot(std::string *err) {
 	if (!vfs.mount_archives(config.data_dir, err)) return false;
 	register_natives();
 	if (!vm.init(err)) return false;
-	opt_block_ = vm.mem().alloc(kOptSize + 16, "options");
-	default_options(vm.mem().host(opt_block_, kOptSize));
-	load_options();
+	init_options();
 	std::vector<uint8_t> d;
 	if (vfs.read("SCRIPT\\VOICEINF.DAT", d)) sound.voice_info().parse(d);
 	text = std::make_unique<TextSystem>(*this);
@@ -351,6 +349,12 @@ Surface *Engine::surface_of(uint32_t h) {
 
 std::string Engine::save_path(const std::string &name) const {
 	return platform.save_dir() + "/" + name;
+}
+
+void Engine::init_options() {
+	opt_block_ = vm.mem().alloc(kOptSize + 16, "options");
+	default_options(vm.mem().host(opt_block_, kOptSize));
+	load_options();
 }
 
 void Engine::save_options() {

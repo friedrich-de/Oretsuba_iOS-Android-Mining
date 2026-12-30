@@ -5,10 +5,10 @@ A native port of 俺たちに翼はない (Navel, 2009) for iPhone, iPad, Apple 
 This is a fork of [galhack/Oretsuba_iOS](https://github.com/galhack/Oretsuba_iOS). It adds mining (see below) and an
 Android app, plays the Japanese original only, and has its apps and documents in English.
 
-> **Pre-release 0.1.** The opening and the first chapters run with text, voices, saving and loading, and both opening
-> films play to their end. Not every route has been played through, and some visual effects still have open questions
-> from the reverse engineering. What was checked, on which devices and how, is in
-> [docs/VALIDATION.md](docs/VALIDATION.md).
+> **Pre-release 0.1.** The game runs with text, voices, saving and loading, and both opening films play to their end.
+> An automatic test plays eight routes from the title to every ending; nobody has played a whole route on a phone yet,
+> and some visual effects still have open questions from the reverse engineering. What was checked, on which devices
+> and how, is in [docs/VALIDATION.md](docs/VALIDATION.md).
 
 The Lucifen engine the game uses was written anew for this project (script virtual machine, layer compositing,
 transitions and effects, text, interface, audio, opening films, saves), so the game runs natively on Apple devices
@@ -225,6 +225,8 @@ build/host/command_input /path/to/SET_UP
 build/host/native_coverage /path/to/SET_UP
 build/host/image_blend
 build/host/wait_cursor
+build/host/fx_test
+build/host/runtime_guards
 build/host/mining_test
 build/host/dict_test engine
 build/host/kit_test engine
@@ -234,6 +236,7 @@ python3 tools/test_save.py /path/to/SET_UP
 python3 tools/test_quick_save.py /path/to/SET_UP
 python3 tools/test_history_toggle.py /path/to/SET_UP
 python3 tools/test_autosave.py /path/to/SET_UP
+python3 tools/test_routes.py /path/to/SET_UP   # eight routes from the title to their end, all endings
 xcrun swiftc -module-cache-path build/swift-module-cache \
   app/Sources/App/FolderImport.swift app/Tests/FolderImportTests.swift \
   -o build/folder-import-tests
