@@ -4,6 +4,8 @@
 # original's; everything else is the same engine.
 #
 #   make -C engine -f Makefile.linux        build/host-linux/orehost
+#   make -C engine -f Makefile.linux tests  the tests that also run here:
+#                                           runtime_guards, playthrough
 #   make -C engine -f Makefile.linux clean
 #
 # Needs g++, make and the headers of FreeType, SQLite and zlib (Debian:
@@ -54,9 +56,16 @@ $(BUILD)/obj/host/stb_write.o: tests/stb_write_impl.cpp
 $(BUILD)/orehost: $(OBJS)
 	$(CXX) $(OBJS) $(FT_LIBS) -lsqlite3 -lz -lpthread -o $@
 
+TEST_OBJS := $(filter-out $(BUILD)/obj/host/main.o,$(OBJS))
+
+tests: $(BUILD)/runtime_guards $(BUILD)/playthrough
+
+$(BUILD)/runtime_guards $(BUILD)/playthrough: $(BUILD)/%: tests/%.cpp $(TEST_OBJS)
+	$(CXX) $(CXXFLAGS) $^ $(FT_LIBS) -lsqlite3 -lz -lpthread -o $@
+
 clean:
 	rm -rf $(BUILD)/obj $(BUILD)/orehost
 
 -include $(DEPS)
 
-.PHONY: all clean
+.PHONY: all tests clean

@@ -37,6 +37,7 @@ public:
 		size_t n = v.size();
 		if (limit && n + 1 > limit) n = limit - 1;
 		uint8_t *d = vm_.mem().host(p, n + 1);
+		if (!vm_.mem().valid(p, n + 1)) return;  // the fault is noted; d is only a small stand-in
 		memcpy(d, v.data(), n);
 		d[n] = 0;
 	}

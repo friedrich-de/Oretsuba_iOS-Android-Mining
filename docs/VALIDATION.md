@@ -33,8 +33,8 @@ save menu shows for the save.
 where the mined lines go, the game starts, the opening plays, and the first lines arrive at a VN Mining Server on the
 same Mac with voice and screenshot. The Release build for iOS, the unsigned IPA, compiles.
 
-**Not checked by this fork:** a real iPhone, iPad or Vision Pro, the visionOS and Mac builds of the current code, and
-the story beyond its second script.
+**Not checked by this fork:** a real iPhone, iPad or Vision Pro, and the visionOS and Mac builds of the current code.
+The story beyond its second script followed later, see [Every ending](#every-ending-2026-12-31).
 
 ## Auto save and continue, 2026-11-25
 
@@ -473,6 +473,38 @@ in the settings".
 and voice while the game is in the back, and whether it plays the `.m4a`. A real Android phone with AnkiDroid.
 Versions of AnkiDroid other than 2.25.3, and AnkiDroid on Android 8 to 13.
 
+## Every ending, 2026-12-31
+
+`tools/test_routes.py` played eight routes from the title to their end and back to the title, on a Mac with macOS
+26.6 and Xcode 27.2 and the whole `SET_UP` folder, with clicks alone: once as the game is installed and once with
+auto save and continue on (`--autosave 5`). All sixteen runs passed, with no error of the scripts, no native without
+a handler and no warning of the engine.
+
+| | Route | Frames | Lines | Choices | Credits |
+|---|---|---:|---:|---:|---|
+| 1 | S02, good end | 297,619 | 25,000 | 16 | `SR_02` |
+| 2 | S03, good end | 268,697 | 27,320 | 17 | `SR_03` |
+| 3 | S01, Asuka's good end | 259,325 | 27,287 | 19 | `SR_00` |
+| 4 | S04, the true end | 290,571 | 27,182 | 15 | `SR_04` |
+| 5 | S01, Miyako's good end | 245,436 | 27,078 | 21 | `SR_01` |
+| 6 | S04, the bad end `S04_06L` | 236,679 | 19,933 | 17 | none |
+| 7 | S01, the early end `S01_14G2` | 296,050 | 26,249 | 21 | none |
+| 8 | S01, the early end `S01_14J2` | 292,963 | 25,930 | 19 | none |
+
+- The number of lines and choices on each route is the one upstream found with its own engine and the Chinese patch.
+- With auto save on, every route has the same frames, lines and choices, and the pictures at the choices and at the end
+  are the same files.
+- The most memory a run held was 156 MiB, and it does not grow with the lines read.
+- Route 4 plays the sound effect `SE23` that the script names and the archive holds as `se023.ogg`.
+- The checks with the game named under [Automatic checks](#automatic-checks) pass on the same Mac with the same code.
+
+**The four faults taken over from upstream** each fail `runtime_guards` with the code before and pass with the code
+now. Upstream's version goes on showing a hidden character as hidden until the game is started again, once the voice page
+was opened; here the name shows as soon as the character has been heard, as in the original.
+
+**Not checked:** how the pictures of these routes compare with the original's, options of the choices no route takes,
+and playing a whole route on a phone.
+
 ## The original project's checks on devices, 2026-10-18
 
 The original project checked its versions 0.1.0 and 0.1.1 on real devices. It played with a Chinese translation
@@ -521,6 +553,13 @@ which no script has run yet are kept for the next logic frame.
 - `wait_cursor`, without the game: the animation of the small button that waits for a click takes 38 frames for its
   six pictures at 16 ms a frame, draws in the frame it is shown again and keeps its phase over a hide; a click
   region made with -1 as its fifth argument is switched off.
+- `runtime_guards`, without the game: a second start in the same process leaves the game's memory alone, and a
+  character's name shows once it is no longer hidden; a long text or a copy to an address outside the scripts' memory
+  raises the machine's fault and writes nowhere; a quick save or auto save that cannot be written leaves the ring at
+  the newest save; the sound effect SE23 is found as `se023.ogg`, and other missing files stay missing.
+- `tools/test_routes.py`: plays eight routes from the title to their end with clicks alone and checks the scripts they
+  pass, the choices that are open, the marks they leave and that the engine had nothing to warn of. `--autosave 5`
+  keeps the reader's place on the way.
 - `fx_test` checks the arithmetic of the effects, and `elg_all` decodes every ELG picture.
 - `mining_test`: the mining settings file, the text of a record, which lines are sent, the request and the queue.
 - `dict_test`: undoing inflections against Yomitan's test corpus, reading a zip, importing a dictionary in Yomitan's
@@ -549,9 +588,9 @@ with Xcode is the checked way; whether Sideloadly handles such a package was not
 local ad-hoc signature and is not notarised. The packages include the third-party licences and no game content, no
 provisioning profile and no Debug film entry.
 
-Nobody has played every route to its end, taken every choice, or compared every visual effect with the original
-pixel by pixel. Some of the effects' arithmetic and the `bg_anime` format still have
-[open questions](re/30_effects.md#open-questions); a static check found no scene that refers to `L+dec8` in FUNC_LIB,
-where `bg_anime` lives. That every native is registered and that the opening runs does not mean the whole game was
-tested, which is why this is a pre-release. A problem report is most useful with the platform, the version, the place
-in the script and the steps that lead to it.
+Every ending was reached on the test host, but not every option of every choice was taken, nobody has played a whole
+route on a phone, and not every visual effect was compared with the original pixel by pixel. Some of the effects'
+arithmetic and the `bg_anime` format still have [open questions](re/30_effects.md#open-questions); a static check found
+no scene that refers to `L+dec8` in FUNC_LIB, where `bg_anime` lives, and none of the eight routes reaches it. So the
+whole game is not tested, which is why this is a pre-release. A problem report is most useful with the platform, the
+version, the place in the script and the steps that lead to it.

@@ -159,6 +159,8 @@ BGM ducking under voice — N_2a5(ch, ratioStr) (task 0x2713, FUN_004bacb0/FUN_0
 * `L+1ff58(name, slot, stream)` (1149 calls): return 0 if G[905]|G[915]|G[914]|!config(3,2)|N_234()
   (**no SE while skip key held**); ch = alloc(slot) (8+slot or round robin 8..11);
   `stream ? N_29a(ch,name) : N_299(ch,name)`; `N_29c(ch,0)`. Scene calls: `("SE\SE051.OGG",0,0)`.
+  S04_13B asks for `SE\SE23.OGG`, SE.LPK holds `se023.ogg`: the port tries a sound effect's number with three
+  digits when the name as written is missing. The original has no such rule that was seen, so it is likely silent there.
 * 0x200d8: same without skip check; 0x201d8/0x203e0: play and wait length
   (N_265(N_2a3(ch)) ms via wait helper @1c684).
 * `L+205d0(n)`: N_29d(8+n). 0x20638: N_29b(8..11), G[853]=0.

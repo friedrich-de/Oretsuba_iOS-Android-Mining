@@ -226,24 +226,22 @@ void register_system_natives(Engine &e) {
 		int g = a.i(0);
 		if (g < 0 || g >= int(vi.characters.size())) return int32_t(vi.characters.size());
 		VoiceCharacter &c = vi.characters[size_t(g)];
-		// strings are handed out as VM pointers; keep one cached copy per character/field
-		static std::map<std::pair<int, int>, uint32_t> cache;
-		auto str = [&](int field, const std::string &s) -> int32_t {
-			auto key = std::make_pair(g, field);
-			auto it = cache.find(key);
-			if (it != cache.end()) e.vm.mem().free(it->second);
-			uint32_t p = e.vm.mem().alloc_string(s, "voice_name");
-			cache[key] = p;
+		// Strings are handed out as VM pointers. Each text is put into the
+		// memory of this engine once and stays: a script may keep the pointer,
+		// and a hidden character's display name changes when the voice is heard.
+		auto str = [&](const std::string &s) -> int32_t {
+			uint32_t &p = e.voice_strings[s];
+			if (!p) p = e.vm.mem().alloc_string(s, "voice_name");
 			return int32_t(p);
 		};
 		switch (a.i(1)) {
 		case 0: return c.volume;
 		case 1: return c.enabled;
 		case 2: return c.flag;
-		case 3: return str(3, c.name);
-		case 4: return c.name2.empty() ? 0 : str(4, c.name2);
-		case 5: return str(5, c.flag ? (c.name2.empty() ? std::string("\x81\x48\x81\x48\x81\x48") : c.name2) : c.name);
-		case 6: return c.prefixes.empty() ? 0 : str(6, c.prefixes[0]);
+		case 3: return str(c.name);
+		case 4: return c.name2.empty() ? 0 : str(c.name2);
+		case 5: return str(c.flag ? (c.name2.empty() ? std::string("\x81\x48\x81\x48\x81\x48") : c.name2) : c.name);
+		case 6: return c.prefixes.empty() ? 0 : str(c.prefixes[0]);
 		}
 		return 0;
 	});
@@ -305,7 +303,11 @@ void register_system_natives(Engine &e) {
 	def(0x4e, "memcpy", [&e](Args &a) {
 		uint32_t dst = a.u(0), src = a.u(1), n = a.u(2);
 		if (!dst || !src) return 0;
-		memmove(e.vm.mem().host(dst, n), e.vm.mem().host(src, n), n);
+		uint8_t *d = e.vm.mem().host(dst, n);
+		const uint8_t *s = e.vm.mem().host(src, n);
+		// An address outside the memory has noted its fault; d or s is only a small stand-in then.
+		if (!e.vm.mem().valid(dst, n) || !e.vm.mem().valid(src, n)) return 0;
+		memmove(d, s, n);
 		return 1;
 	});
 	def(0x52, "random", [&e](Args &a) {

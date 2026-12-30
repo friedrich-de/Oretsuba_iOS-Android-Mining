@@ -232,17 +232,9 @@ static int ring_slot(Engine &e, int bank, int slot, bool for_save) {
 	if (slot >= 0) return slot;
 	if (bank == 10 || bank == 11) {
 		int base = bank == 10 ? 0 : 5, span = bank == 10 ? 10 : 5;
-		int next_off = bank == 10 ? 0xedb : 0xedc;
-		int next = e.opt8(next_off);
+		int next = e.opt8(bank == 10 ? 0xedb : 0xedc);
 		if (bank == 11 && (next < 5 || next > 9)) next = 5;
-		if (for_save) {
-			int s = next;
-			int n = s + 1;
-			if (n >= base + span) n = base;
-			e.set_opt8(next_off, uint8_t(n));
-			e.set_opt8(bank == 10 ? 0xedf : 0xee0, uint8_t(s));
-			return s;
-		}
+		if (for_save) return next;
 		// newest existing file walking backwards from the next index
 		for (int k = 1; k <= span; ++k) {
 			int s = next - k;
@@ -255,15 +247,27 @@ static int ring_slot(Engine &e, int bank, int slot, bool for_save) {
 	return -1;
 }
 
+// Notes that `slot` of a ring now holds its newest save.
+static void ring_advance(Engine &e, int bank, int slot) {
+	int base = bank == 10 ? 0 : 5, span = bank == 10 ? 10 : 5;
+	int next = slot + 1;
+	if (next >= base + span) next = base;
+	e.set_opt8(bank == 10 ? 0xedb : 0xedc, uint8_t(next));
+	e.set_opt8(bank == 10 ? 0xedf : 0xee0, uint8_t(slot));
+}
+
 std::string Engine::autosave_file_name() const {
 	return save_file_name(kAutosaveBank, kAutosaveSlot);
 }
 
 int Engine::save_game(int bank, int slot) {
+	const bool ring = slot < 0;
 	slot = ring_slot(*this, bank, slot, true);
 	if (slot < 0) return 1;
 	int r = write_save_file(bank, slot);
 	if (r != 0) return r;
+	// Only now: after a failed write the newest save is still the one before.
+	if (ring) ring_advance(*this, bank, slot);
 	set_opt8(0xede, 1);
 	save_options();
 	write_gamedata();

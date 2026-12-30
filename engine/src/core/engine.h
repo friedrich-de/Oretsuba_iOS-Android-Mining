@@ -63,6 +63,7 @@ public:
 	Vm vm;
 	AudioMixer mixer;
 	SoundManager sound;
+	std::map<std::string, uint32_t> voice_strings;  // N_b's names as the scripts see them, one copy of each text
 	Input input;
 	Scheduler tasks;      // DAT_00503214: animations, effects, transitions
 	std::unique_ptr<TextSystem> text;
@@ -108,6 +109,7 @@ public:
 	void set_opt8(int app_off, uint8_t v) { vm.mem().host(opt_addr(app_off))[0] = v; }
 	uint32_t opt32(int app_off) { return vm.mem().rd32(opt_addr(app_off)); }
 	void set_opt32(int app_off, uint32_t v) { vm.mem().wr32(opt_addr(app_off), v); }
+	void init_options();  // the option block with its defaults and what APP_CFG.DAT holds; part of boot()
 	void save_options();
 	void load_options();
 

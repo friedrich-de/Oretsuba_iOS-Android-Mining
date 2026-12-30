@@ -601,7 +601,8 @@ Bank/slot conventions **[V]**: `slot < 0` with bank 10 → ring of 10 slots
 (next index `app+0xedb`, 0..9; last saved → `app+0xedf`) = **auto-save**;
 bank 11 → ring 5..9 (`app+0xedc`; last → `app+0xee0`) = **quick save**.
 After any save `app+0xede = 1`. For loading with slot<0 the ring is walked
-backwards from the next index to the newest existing file. The script save menu
+backwards from the next index to the newest existing file. Port: the two indices
+move only once the file is written. The script save menu
 uses `G[8]`/`G[10]` as bank (page) and a local slot.
 
 Date shown for a save = file last-write time, formatted
